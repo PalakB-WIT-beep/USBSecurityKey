@@ -1,0 +1,62 @@
+package usb;
+
+import java.io.Console;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.Scanner;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Scanner;
+
+public class ProgramTerminal {
+	private static final String LINE = "=================================================================================";
+	
+	private final Scanner in = new Scanner(System.in);
+	private final Console console = System.console();
+	private ManageKey manager;
+	
+	public static void main(String[] args) throws Exception {
+		new ProgramTerminal().run();
+	}
+	
+	private void run() {
+		printBanner();
+		
+		System.out.print("Path to the USB drive folder [.]: ");
+		String path = in.nextLine().trim();
+		if (path.isEmpty()) {
+			path = ".";
+		}
+		manager = new ManageKey(new Key(Paths.get(path)));
+		
+		boolean running = true;
+		while (running) {
+			printMenu();
+			String choice = prompt("Choose an option");
+			System.out.println();
+			
+			swtich (choice) {
+			case "1": enroll(); break;
+            case "2": login(); break;
+            case "3": reset(); break;
+            case "4": setEnabled(false); break;
+            case "5": setEnabled(true); break;
+            case "6": showLastConnection(); break;
+            case "7": showLog(); break;
+            case "0": running = false; break;
+            default: status(false, "Please choose a number from the menu.");
+        }
+	}
+    System.out.println("Goodbye.");
+
+	
+}
+
+	private void printBanner() {
+		System.out.println(LINE);
+		System.out.println("                        USB SECURITY KEY");
+		System.out.println(LINE);
+	}
+}
+
