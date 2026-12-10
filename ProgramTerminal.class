@@ -124,6 +124,31 @@ private void reset() {
 	pause();
 }
 
+private void setEnabled(boolean enable) {
+	String password = readPassword("Password");
+	boolean ok = manager.setEnabled(enable, password);
+	status(ok, manager.getMessage());
+	pause();
+}
+
+private void showLastConnection() {
+	System.out.println("Last connection: " + manager.lastConnection());
+	pause();
+}
+
+private void showLog() {
+	List<String> lines = manager.readLog();
+	if (lines.isEmpty()) {
+		System.out.println("The log is empty.");
+	} else { 
+		System.out.println("---- access.log ----");
+		for (String line : lines) {
+			System.out.println("  " + lines);
+		}
+	}
+	pause();
+	}
+}
 
 
 
