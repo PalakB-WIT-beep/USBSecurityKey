@@ -18,7 +18,7 @@ import java.util.Properties;
 /**
  * 
  * @author paulmizzi
- *
+ * @coauthor palakbarua
  * @version 1.0 2026-11-13 Initial implementation
  *
  *
@@ -91,9 +91,26 @@ public class Key {
     	return encode(hash);
     }
     
-    
-    
-    public static void connectDevice() {
-    	
+    static byte[] deriveBytes(String secret, byte[] salt, int bits) throws Exception {
+	PBEKeySpec spec = new PBEKeySpec(secret.toCharArray(), salt, ITERATIONS, bits);
+	return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
     }
-    
+
+	private static SecretKey makeAesKey(String secret, byte[] salt) throws Exception {
+		return new SecretKeySpec(deriveBytes(secret, salt, AES_BITS), "AES");
+    }
+
+	static String encode(byte[] bytes) {
+		return Base64.getEncoder().encodeToString(bytes);
+	}
+
+	static byte[] decode(String text) {
+		return Base64.getDecoder().decode(text);
+	}
+
+	private byte[] randomBytes(int length) {
+	byte[] bytes = new byte[length];
+	random.nextBytes(bytes);
+	return bytes;
+	}
+}
