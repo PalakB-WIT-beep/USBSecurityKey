@@ -58,5 +58,89 @@ public class ProgramTerminal {
 		System.out.println("                        USB SECURITY KEY");
 		System.out.println(LINE);
 	}
+
+	private void printMenu() {
+		System.out.println();
+        System.out.println("1. Enroll new key");
+        System.out.println("2. Login");
+        System.out.println("3. Reset key");
+        System.out.println("4. Disable key");
+        System.out.println("5. Enable key");
+        System.out.println("6. Last connection");
+        System.out.println("7. View log");
+        System.out.println("0. Exit");
+    }
+
+private String prompt(String label) {
+	System.out.print("> " + label + ": ");
+	return in.nextLine().trim();
 }
+
+private String readPassword(String label) {
+	if (console != null) {
+		return new String(console.readPassword("> " + label + ": "));
+	}
+	return prompt(label);
+}
+
+private void status(boolean ok, String text) {
+	System.out.println((ok ? "[OK] " : "[ERROR] ") + text);
+}
+
+private void pause() {
+	System.out.print("\nPress Enter to continue...");
+	in.nextLine();
+}
+
+private void enroll() {
+	String password = readPassword("Create a password");
+	String confirm = readPassword("Confirm password");
+
+	if (!password.equals(confirm)) {
+		status(false, "Passwords do not match.");
+	} else {
+		boolean ok = manager.enroll(password);
+		status(ok, manager.getMessage());
+	}
+	pause();
+}
+
+private void login() {
+	String password = readPassword("Password");
+	boolean ok = manager.login(password);
+	status(ok, manager.getMessage());
+	pause();
+}
+
+private void reset() {
+	String confirm = prompt("Type RESET to confirm");
+	if (!confirm.equals("RESET")) {
+	status(false, "Reset cancelled.");
+	} else {
+		String password = readPassword("Password");
+		boolean ok = manager.reset(password);
+		status(ok, manager.getMessage());
+	}
+	pause();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
