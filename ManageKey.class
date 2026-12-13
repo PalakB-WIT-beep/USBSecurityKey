@@ -45,7 +45,7 @@ public class ManageKey {
 
 	public boolean enroll(String password) {
         try {
-            if (!key.isPresent()) {
+            if (!key.driveIsMounted()) {
                 return fail("No USB key found. Plug in the drive and try again.");
             }
             if (isEnrolled()) {
