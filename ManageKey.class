@@ -1,5 +1,17 @@
 package usb;
-import java.util.Date;
+
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Properties;
 /**
  * 
  * @author Palak Barua
@@ -11,24 +23,211 @@ import java.util.Date;
  */
 public class ManageKey {
 
-	private String oTP;
-	private String encryptKey;
-	private Boolean connectYN = null;
-	
-	private static String timeLog(connectYN) {
-		Date today = new Date();
-		if (connectYN == true) {
-			return today;
-		}
-		else if (connectYN == false) {
-			return today;
-		}
-		else {
-			return;
+    private static final Path HOST_STORE = Paths.get("host_store.properties");
+    private static final Path LOG_FILE = Paths.get("access.log");
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+	private final SecureRandom random = new SecureRandom();
+	private final Key key;
+	private String message = "";
+
+	public ManageKey(Key key) {
+		this.key = key;
+	}
+
+	public boolean isEnrolled() {
+		try {
+			return loadStore().containsKey("passwordHash");
+		} catch (Exception e) {
+			return false;
 		}
 	}
-		public static String displayTime(connectYN) {
-			System.out.println(today);
-		}
 
+	public boolean enroll(String password) {
+        try {
+            if (!key.isPresent()) {
+                return fail("No USB key found. Plug in the drive and try again.");
+            }
+            if (isEnrolled()) {
+                return fail("This computer already has a key enrolled.");
+            }
+            if (password.isEmpty()) {
+                return fail("Password cannot be empty.");
+            }
+
+            byte[] salt = randomBytes(16);
+            byte[] hash = Key.deriveBytes(password, salt, 256);
+            byte[] otp = key.newOtp();
+            String encryptKey = newEncryptKey();
+
+            key.save(otp, encryptKey);
+
+            Properties store = new Properties();
+            store.setProperty("passwordSalt", Key.encode(salt));
+            store.setProperty("passwordHash", Key.encode(hash));
+            store.setProperty("fingerprint", Key.fingerprint(otp));
+            store.setProperty("encryptKey", encryptKey);
+            store.setProperty("enabled", "true");
+            saveStore(store);
+
+            log("KEY ENROLLED");
+            return ok("Key enrolled successfully.");
+        } catch (Exception e) {
+            return fail("Enrollment failed: " + e.getMessage());
+        }
+    }
+
+	public boolean login(String password) {
+        try {
+            Properties store = loadStore();
+            if (store.isEmpty()) {
+                return fail("No key is enrolled yet.");
+            }
+            if (!"true".equals(store.getProperty("enabled"))) {
+                return fail("The key is disabled.");
+            }
+            if (!checkPassword(password, store)) {
+                log("LOGIN FAILED - wrong password");
+                return fail("Wrong password.");
+            }
+            if (!key.isPresent()) {
+                log("LOGIN FAILED - key not found");
+                return fail("USB key not found on the drive.");
+            }
+
+            byte[] otp = key.load(store.getProperty("encryptKey"));
+            if (!Key.fingerprint(otp).equals(store.getProperty("fingerprint"))) {
+                log("LOGIN FAILED - fingerprint mismatch");
+                return fail("This USB key does not match this computer.");
+            }
+
+            // Make a new session key and re-encrypt the key file after every login
+            String newKey = newEncryptKey();
+            key.save(otp, newKey);
+            store.setProperty("encryptKey", newKey);
+            store.setProperty("lastConnection", LocalDateTime.now().format(TIME));
+            saveStore(store);
+
+            log("LOGIN OK");
+            return ok("Login successful. Welcome back!");
+        } catch (Exception e) {
+            log("LOGIN FAILED - " + e.getClass().getSimpleName());
+            return fail("Login failed. The key file may be damaged.");
+        }
+    }
+
+	 public boolean reset(String password) {
+        try {
+            Properties store = loadStore();
+            if (store.isEmpty()) {
+                return fail("No key is enrolled.");
+            }
+            if (!checkPassword(password, store)) {
+                return fail("Wrong password. Reset cancelled.");
+            }
+
+            key.delete();
+            Files.deleteIfExists(HOST_STORE);
+            log("KEY RESET");
+            return ok("Key reset. You can enroll again.");
+        } catch (Exception e) {
+            return fail("Reset failed: " + e.getMessage());
+        }
+    }
+
+	public boolean setEnabled(boolean enable, String password) {
+        try {
+            Properties store = loadStore();
+            if (store.isEmpty()) {
+                return fail("No key is enrolled.");
+            }
+            if (!checkPassword(password, store)) {
+                return fail("Wrong password.");
+            }
+
+            store.setProperty("enabled", String.valueOf(enable));
+            saveStore(store);
+            log(enable ? "KEY ENABLED" : "KEY DISABLED");
+            return ok(enable ? "Key enabled." : "Key disabled.");
+        } catch (Exception e) {
+            return fail("Could not change the key state: " + e.getMessage());
+        }
+    }
+
+	public String lastConnection() {
+        try {
+            String time = loadStore().getProperty("lastConnection");
+            return time == null ? "No successful logins yet." : time;
+        } catch (Exception e) {
+            return "Could not read the host store.";
+        }
+    }
+
+	public List<String> readLog() {
+        try {
+            if (!Files.exists(LOG_FILE)) {
+                return List.of();
+            }
+            return Files.readAllLines(LOG_FILE);
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+	private boolean checkPassword(String password, Properties store) throws Exception {
+        byte[] salt = Key.decode(store.getProperty("passwordSalt"));
+        byte[] expected = Key.decode(store.getProperty("passwordHash"));
+        byte[] actual = Key.deriveBytes(password, salt, 256);
+        return MessageDigest.isEqual(expected, actual);
+    }
+
+    private String newEncryptKey() {
+        StringBuilder digits = new StringBuilder();
+        for (int i = 0; i < 16; i++) {
+            digits.append(random.nextInt(10));
+        }
+        return digits.toString();
+    }
+
+    private byte[] randomBytes(int length) {
+        byte[] bytes = new byte[length];
+        random.nextBytes(bytes);
+        return bytes;
+    }
+
+    private Properties loadStore() throws Exception {
+        Properties p = new Properties();
+        if (Files.exists(HOST_STORE)) {
+            try (InputStream in = Files.newInputStream(HOST_STORE)) {
+                p.load(in);
+            }
+        }
+        return p;
+    }
+
+    private void saveStore(Properties p) throws Exception {
+        try (OutputStream out = Files.newOutputStream(HOST_STORE)) {
+            p.store(out, "Host store");
+        }
+    }
+
+    private void log(String event) {
+        String line = LocalDateTime.now().format(TIME) + "  " + event + System.lineSeparator();
+        try {
+            Files.writeString(LOG_FILE, line, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (Exception ignored) {
+		// main action should still work if logging fails
+        }
+    }
+
+    private boolean ok(String text) {
+        message = text;
+        return true;
+    }
+
+    private boolean fail(String text) {
+        message = text;
+        return false;
+    }
+}
 	
