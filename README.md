@@ -28,12 +28,12 @@ pam_usb: https://github.com/mcdope/pam_usb/wiki/Install
 - Do not modify PAM configuration on a system you depend on for login unless you understand the consequences and have a tested recovery method. PAM changes can prevent desktop or account login.
 
 How to use ->
-1 - Enter the path to your USB key folder when prompted
+1. Enter the path to your USB key folder when prompted
    - Go to your file manager
    - Right click the USB key folder
    - Hit Copy
    - Go back to the application/terminal and paste
-3 - Choose an option from the menu
+3. Choose an option from the menu
    - '1' Enroll new key
    - '2' Login
    - '3' Reset key
@@ -42,4 +42,4 @@ How to use ->
    - '6' Last connection
    - '7' View log
    - '0' Exit
-3.1 - Hit 1, enter your username twice when prompted (must be the same as the name of your computer), and hit enter
+3-1. Hit 1, enter your username twice when prompted (must be the same as the name of your computer), and hit enter
