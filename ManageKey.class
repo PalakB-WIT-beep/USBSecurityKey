@@ -173,6 +173,10 @@ public class ManageKey {
             return List.of();
         }
     }
+	
+	public String getMessage() {
+		return message;
+	}
 
 	private boolean checkPassword(String password, Properties store) throws Exception {
         byte[] salt = Key.decode(store.getProperty("passwordSalt"));
