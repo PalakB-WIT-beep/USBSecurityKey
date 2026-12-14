@@ -13,7 +13,7 @@ Last Connection and View Log check the most recent activity on your USB key.
 
 This program will work via Eclipse IDE & command prompt and will be available on Windows & Ubuntu/Debian Linux Distributions
 
-Requires Java Devlopment Kit 17 and up
+Requires Java Devlopment Kit 17 and up: https://www.oracle.com/java/technologies/downloads/
 
 ## DISCLAIMER!!
 Requires additional setup with Windows Hello (Windows) and pam_usb (Linux) to function. This is purely to register and manage your key.
