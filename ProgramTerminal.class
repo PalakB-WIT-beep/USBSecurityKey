@@ -4,10 +4,6 @@ import java.io.Console;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Scanner;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Scanner;
 
 public class ProgramTerminal {
 	private static final String LINE = "=================================================================================";
@@ -53,13 +49,13 @@ public class ProgramTerminal {
 	}
 
 
-	private void printBanner() {
+	private static void printBanner() {
 		System.out.println(LINE);
 		System.out.println("                        USB SECURITY KEY");
 		System.out.println(LINE);
 	}
 
-	private void printMenu() {
+	private static void printMenu() {
 		System.out.println();
         System.out.println("1. Enroll new key");
         System.out.println("2. Login");
@@ -83,7 +79,7 @@ public class ProgramTerminal {
 		return prompt(label);
 	}
 	
-	private void status(boolean ok, String text) {
+	private static void status(boolean ok, String text) {
 		System.out.println((ok ? "[OK] " : "[ERROR] ") + text);
 	}
 	
