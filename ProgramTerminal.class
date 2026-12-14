@@ -71,81 +71,81 @@ public class ProgramTerminal {
         System.out.println("0. Exit");
     }
 
-private String prompt(String label) {
-	System.out.print("> " + label + ": ");
-	return in.nextLine().trim();
-}
-
-private String readPassword(String label) {
-	if (console != null) {
-		return new String(console.readPassword("> " + label + ": "));
+	private String prompt(String label) {
+		System.out.print("> " + label + ": ");
+		return in.nextLine().trim();
 	}
-	return prompt(label);
-}
-
-private void status(boolean ok, String text) {
-	System.out.println((ok ? "[OK] " : "[ERROR] ") + text);
-}
-
-private void pause() {
-	System.out.print("\nPress Enter to continue...");
-	in.nextLine();
-}
-
-private void enroll() {
-	String password = readPassword("Create a password");
-	String confirm = readPassword("Confirm password");
-
-	if (!password.equals(confirm)) {
-		status(false, "Passwords do not match.");
-	} else {
-		boolean ok = manager.enroll(password);
-		status(ok, manager.getMessage());
+	
+	private String readPassword(String label) {
+		if (console != null) {
+			return new String(console.readPassword("> " + label + ": "));
+		}
+		return prompt(label);
 	}
-	pause();
-}
-
-private void login() {
-	String password = readPassword("Password");
-	boolean ok = manager.login(password);
-	status(ok, manager.getMessage());
-	pause();
-}
-
-private void reset() {
-	String confirm = prompt("Type RESET to confirm");
-	if (!confirm.equals("RESET")) {
-	status(false, "Reset cancelled.");
-	} else {
+	
+	private void status(boolean ok, String text) {
+		System.out.println((ok ? "[OK] " : "[ERROR] ") + text);
+	}
+	
+	private void pause() {
+		System.out.print("\nPress Enter to continue...");
+		in.nextLine();
+	}
+	
+	private void enroll() {
+		String password = readPassword("Create a password");
+		String confirm = readPassword("Confirm password");
+	
+		if (!password.equals(confirm)) {
+			status(false, "Passwords do not match.");
+		} else {
+			boolean ok = manager.enroll(password);
+			status(ok, manager.getMessage());
+		}
+		pause();
+	}
+	
+	private void login() {
 		String password = readPassword("Password");
-		boolean ok = manager.reset(password);
+		boolean ok = manager.login(password);
 		status(ok, manager.getMessage());
+		pause();
 	}
-	pause();
-}
-
-private void setEnabled(boolean enable) {
-	String password = readPassword("Password");
-	boolean ok = manager.setEnabled(enable, password);
-	status(ok, manager.getMessage());
-	pause();
-}
-
-private void showLastConnection() {
-	System.out.println("Last connection: " + manager.lastConnection());
-	pause();
-}
-
-private void showLog() {
-	List<String> lines = manager.readLog();
-	if (lines.isEmpty()) {
-		System.out.println("The log is empty.");
-	} else { 
-		System.out.println("---- access.log ----");
-		for (String line : lines) {
-			System.out.println("  " + lines);
+	
+	private void reset() {
+		String confirm = prompt("Type RESET to confirm");
+		if (!confirm.equals("RESET")) {
+		status(false, "Reset cancelled.");
+		} else {
+			String password = readPassword("Password");
+			boolean ok = manager.reset(password);
+			status(ok, manager.getMessage());
+		}
+		pause();
+	}
+	
+	private void setEnabled(boolean enable) {
+		String password = readPassword("Password");
+		boolean ok = manager.setEnabled(enable, password);
+		status(ok, manager.getMessage());
+		pause();
+	}
+	
+	private void showLastConnection() {
+		System.out.println("Last connection: " + manager.lastConnection());
+		pause();
+	}
+	
+	private void showLog() {
+		List<String> lines = manager.readLog();
+		if (lines.isEmpty()) {
+			System.out.println("The log is empty.");
+		} else { 
+			System.out.println("---- access.log ----");
+			for (String line : lines) {
+				System.out.println("  " + line);
+			}
+		}
+		pause();
 		}
 	}
-	pause();
-	}
-}
