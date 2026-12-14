@@ -44,10 +44,10 @@ public class Key {
     public boolean isPresent() {
     	return Files.exists(file);
     }
-
-	public boolean driveIsMounted() {
-		return Files.isDirectory(file.getParent());
-	}
+    
+    public boolean driveIsMounted() {
+    	return Files.isDirectory(file.getParent());
+    }
     
     public byte[] newOtp() {
     	return randomBytes(OTP_BYTES);
