@@ -17,6 +17,7 @@ Requires Java Devlopment Kit 17 and up
 
 ## DISCLAIMER!!
 Requires additional setup with Windows Hello (Windows) and pam_usb (Linux) to function. This is purely to register and manage your key.
+
 pam_usb: https://github.com/mcdope/pam_usb/wiki/Install
 
 ## Security notes and limitations
@@ -42,4 +43,5 @@ How to use ->
    - '6' Last connection
    - '7' View log
    - '0' Exit
+
 3-1. Hit 1, enter your username twice when prompted (must be the same as the name of your computer), and hit enter
